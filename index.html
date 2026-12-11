@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Місто · Життя на районі</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="vignette"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud">
+  <div id="topright">
+    <div id="money"><span class="cur">₴</span><b id="money-val">0</b><i id="bank-mini">банк: 0</i></div>
+    <div id="clockbar"><span id="clock">08:00</span><span id="dayname">Понеділок</span><span id="weather">Ясно</span></div>
+  </div>
+
+  <div id="mapwrap">
+    <canvas id="minimap" width="360" height="360"></canvas>
+    <div id="map-ring"></div>
+    <div id="street-name">—</div>
+  </div>
+
+  <div id="needs">
+    <div class="need" data-k="health"><span>Життя</span><div class="bar"><i></i></div></div>
+    <div class="need" data-k="energy"><span>Сон</span><div class="bar"><i></i></div></div>
+    <div class="need" data-k="hunger"><span>Голод</span><div class="bar"><i></i></div></div>
+    <div class="need" data-k="thirst"><span>Спрага</span><div class="bar"><i></i></div></div>
+    <div id="invline">Рюкзак: порожньо</div>
+  </div>
+
+  <div id="prompt"><b>E</b><span id="prompt-text">Взаємодія</span></div>
+  <div id="toasts"></div>
+  <div id="helpcard">
+    <b>Керування</b>
+    <p>WASD — ходити · Shift — біг · Пробіл — стрибок<br>
+    E — двері, машина, розмова · I — рюкзак · M — карта (клік — ціль)<br>
+    V — вид від першої особи · F — фари · Esc — пауза</p>
+  </div>
+  <div id="jobprog"><div class="jp-top"><b id="jp-title">Зміна</b><span id="jp-time">0:00</span></div><div class="jp-bar"><i></i></div><div id="jp-task">—</div></div>
+</div>
+
+<div id="eyelids"><div class="lid top"></div><div class="lid bottom"></div></div>
+<div id="drowsy"></div>
+<div id="fade"></div>
+
+<!-- ============ CHARACTER CREATION (GTA6 style) ============ -->
+<div id="menu">
+  <canvas id="hero"></canvas>
+  <div class="menu-scrim"></div>
+
+  <div class="menu-top">
+    <div class="brand">
+      <span class="brand-kicker">ЖИТТЯ НА РАЙОНІ</span>
+      <h1>СТВОРИ СЕБЕ</h1>
+    </div>
+    <div class="menu-meta">
+      <div><span>Район</span><b>Салтівка</b></div>
+      <div><span>Час</span><b>08:00</b></div>
+      <div><span>Погода</span><b id="menu-weather">Ясно · +18°</b></div>
+    </div>
+  </div>
+
+  <div class="menu-body">
+    <nav class="menu-tabs" id="tabs">
+      <button data-tab="look" class="on"><b>01</b><span>Зовнішність</span></button>
+      <button data-tab="body"><b>02</b><span>Статура</span></button>
+      <button data-tab="outfit"><b>03</b><span>Одяг</span></button>
+      <button data-tab="skills"><b>04</b><span>Здібності</span></button>
+      <button data-tab="car"><b>05</b><span>Машина</span></button>
+      <button data-tab="profile"><b>06</b><span>Ім'я</span></button>
+    </nav>
+
+    <div class="menu-stage">
+      <div class="stage-glow"></div>
+      <div class="stage-plate">
+        <div><span>Персонаж</span><b id="stage-name">Новий житель</b></div>
+        <div id="stage-tag">Класика</div>
+      </div>
+    </div>
+
+    <section class="menu-panel" id="panel"></section>
+  </div>
+
+  <footer class="menu-foot">
+    <div class="foot-left">
+      <div class="dot"></div>
+      <span id="foot-note">Все можна змінити потім у дзеркалі вдома</span>
+    </div>
+    <div class="foot-right">
+      <button id="btn-random" class="ghost">Випадково</button>
+      <button id="btn-play" class="play">ГРАТИ<span>→</span></button>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ LOADING ============ -->
+<div id="loader">
+  <div class="load-inner">
+    <div class="load-brand">САЛТІВКА</div>
+    <div class="load-bar"><i id="load-fill"></i></div>
+    <div class="load-row"><span id="load-tip">Генеруємо район…</span><span id="load-pct">0%</span></div>
+    <div class="load-hint">Порада: у банку гроші ціліші, ніж у кишені.</div>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="pause">
+  <div class="pause-card">
+    <h2>Пауза</h2>
+    <p id="pause-where">Вдома</p>
+    <label class="volrow">Звук <input type="range" id="vol" min="0" max="100" value="70"></label>
+    <button id="btn-resume" class="play small">Далі</button>
+    <button id="btn-menu" class="ghost wide">У меню персонажа</button>
+    <button id="btn-help" class="ghost wide">Керування</button>
+  </div>
+</div>
+
+<!-- ============ GENERIC MODAL ============ -->
+<div id="modal">
+  <div class="modal-card" id="modal-card"></div>
+</div>
+
+<!-- map overlay -->
+<div id="bigmap"><canvas id="bigmap-canvas" width="900" height="900"></canvas><div id="bigmap-legend">Клік по карті — ціль · M — закрити</div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mapdata.js"></script>
+<script src="js/world.js"></script>
+<script src="js/interiors.js"></script>
+<script src="js/character.js"></script>
+<script src="js/player.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
