@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-сцена району — будівлі та дороги</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="vignette"></div>
+
+<!-- ============ CHARACTER CREATION (GTA6 style) ============ -->
+<div id="menu">
+  <canvas id="hero"></canvas>
+  <div class="menu-scrim"></div>
+
+  <div class="menu-top">
+    <div class="brand">
+      <span class="brand-kicker">ЖИТТЯ НА РАЙОНІ</span>
+      <h1>СТВОРИ СЕБЕ</h1>
+    </div>
+    <div class="menu-meta">
+      <div><span>Район</span><b>Салтівка</b></div>
+      <div><span>Час</span><b>08:00</b></div>
+      <div><span>Погода</span><b id="menu-weather">Ясно · +18°</b></div>
+    </div>
+  </div>
+
+  <div class="menu-body">
+    <nav class="menu-tabs" id="tabs">
+      <button data-tab="look" class="on"><b>01</b><span>Зовнішність</span></button>
+      <button data-tab="body"><b>02</b><span>Статура</span></button>
+      <button data-tab="outfit"><b>03</b><span>Одяг</span></button>
+      <button data-tab="skills"><b>04</b><span>Здібності</span></button>
+      <button data-tab="car"><b>05</b><span>Машина</span></button>
+      <button data-tab="profile"><b>06</b><span>Ім'я</span></button>
+    </nav>
+
+    <div class="menu-stage">
+      <div class="stage-glow"></div>
+      <div class="stage-plate">
+        <div><span>Персонаж</span><b id="stage-name">Новий житель</b></div>
+        <div id="stage-tag">Класика</div>
+      </div>
+    </div>
+
+    <section class="menu-panel" id="panel"></section>
+  </div>
+
+  <footer class="menu-foot">
+    <div class="foot-left">
+      <div class="dot"></div>
+      <span id="foot-note">Все можна змінити потім у дзеркалі вдома</span>
+    </div>
+    <div class="foot-right">
+      <button id="btn-random" class="ghost">Випадково</button>
+      <button id="btn-play" class="play">ГРАТИ<span>→</span></button>
+    </div>
+  </footer>
+</div>
+<div id="start">
+  <div class="start-card">
+    <h2>Під’їзд №6 · проспект Тракторобудівників, 85-Б</h2>
+    <p>На якому поверсі ваша квартира? Оберіть поверх — і почнеться прогулянка.</p>
+    <div class="start-btns">
+      <button type="button" data-floor="3">3-й поверх</button>
+      <button type="button" data-floor="5">5-й поверх</button>
+    </div>
+  </div>
+</div>
+<canvas id="minimap" width="420" height="420"></canvas>
+<div id="map-legend">Пн · <span id="map-dist">—</span></div>
+<div id="hud"><b id="hud-where">Двір</b><span id="hud-keys">Ключі: під’їзд і квартира</span><span id="hud-money">STK 0</span><span id="hud-inv"></span></div>
+<div id="prompt"></div>
+<div id="dark"></div>
+<div id="wardrobe">
+  <div class="shop-card wd-card">
+    <h3>Гардероб</h3>
+    <p class="shop-sub">Шафа у спальні. Оберіть одяг — і він одразу на вас.</p>
+    <div class="wd-body">
+      <canvas id="wd-stage" class="hero-stage wd-stage"></canvas>
+      <div id="wd-looks" class="look-row wd-looks"></div>
+    </div>
+    <div class="shop-foot">
+      <p id="wd-note">У шафі кілька комплектів.</p>
+      <button id="wd-close" type="button">Готово (E)</button>
+    </div>
+  </div>
+</div>
+<div id="navmap">
+  <div class="shop-card nav-card">
+    <h3>Карта й маршрут</h3>
+    <p class="shop-sub">Оберіть місце призначення — маршрут проляже дорогами району й з’явиться на мінікарті та вгорі екрана.</p>
+    <canvas id="nav-canvas" width="550" height="440"></canvas>
+    <div id="nav-dest"></div>
+    <div class="shop-foot">
+      <p id="nav-note">Місце призначення ще не вибрано.</p>
+      <button id="nav-close" type="button">Закрити (M)</button>
+    </div>
+  </div>
+</div>
+<div id="shop">
+  <div class="shop-card">
+    <h3 id="shop-title">Крамниця</h3>
+    <p class="shop-sub">Ваш гаманець: <b id="shop-money">0 STK</b> · Ситкоїн (STK)</p>
+    <div id="shop-list"></div>
+    <div class="shop-foot">
+      <p id="shop-note"></p>
+      <button id="shop-close" type="button">Закрити (E)</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h1>3D-сцена району</h1>
+  <p class="sub">Салтівка: різнобарвні «панельки», банк із колонадою, великий сучасний супермаркет, нові будинки на порожніх ділянках, широкі алеї з деревами, підвал із сходами й квартира. На початку — вибір персонажа; далі ходьба (WASD, Space, Shift), двері й крамниці — E, ліхтарик — L. Будь-яку припарковану машину можна взяти (E): салон із кермом, сидіннями й дзеркалом, фари, поворотні колеса, кермо з вагою, розгін по передачах і дим від різкого гальмування — і поїхати; M відкриває карту з вибором місця призначення й маршрутом дорогами району. Гра сама зберігає персонажа, гаманець, покупки й місце, де ви стояли.</p>
+  <div class="stats">
+    <div><b id="stat-tris">—</b><span>трикутників</span></div>
+    <div><b id="stat-verts">—</b><span>вершин</span></div>
+    <div><b id="stat-size">—</b><span>розмір</span></div>
+  </div>
+  <div class="walkbar">
+    <button id="walk-btn" type="button">Ходити пішки (F)</button>
+    <button id="map-btn" type="button">Карта й маршрут (M)</button>
+    <p class="walk-note">WASD — рух, Space — стрибок, E — двері, машина й гардероб, M — карта й маршрут, G — прибрати з рук, мишка — огляд, Shift — біг, Esc — вихід. Підійдіть до будь-якої машини й натисніть E — і можна їхати. Мапа й ключі — у лівому куті.</p>
+  </div>
+  <div class="layers" id="layers"></div>
+</div>
+
+<div class="hint">Обертати — ліва кнопка · Панорама — права · Масштаб — колесо · Ходити — F</div>
+<div id="walk-hint">WASD — рух · E — двері й машини · жовті цятки на карті — авто · M — карта · G — прибрати · Shift — біг · Esc — вихід</div>
+<div id="nav"><div id="nav-arrow">▲</div><div class="nav-text"><b id="nav-dist">—</b><span id="nav-street">—</span></div></div>
+<div id="speedo"><span id="speedo-gear">N</span><div class="num"><b id="speedo-num">0</b><span class="unit">км/год</span></div><span id="speedo-name">—</span></div>
+
+<script src="../vendor/three.min.js"></script>
+<script src="js/scene-data.js"></script>
+<script src="js/roads-data.js"></script>
+<script src="../js/util.js"></script>
+<script src="../js/character.js"></script>
+<script src="js/render.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
