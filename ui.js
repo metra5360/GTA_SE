@@ -963,7 +963,44 @@ if (vol) {
     });
 
     /* вибір цілі кліком по великій карті */
-    const bm = $('bigmap-canvas');
+   const bm = $('bigmap-canvas');
+
+if (bm) {
+    bm.addEventListener('click', (e) => {
+        const r = bm.getBoundingClientRect();
+        if (r.width < 2) return;
+
+        const cx = (e.clientX - r.left) * (bm.width / r.width);
+        const cy = (e.clientY - r.top) * (bm.height / r.height);
+
+        const mc = City.center;
+        let x = mc.x + (cx - bm.width / 2) / MAP_ZOOM;
+        let z = mc.z + (cy - bm.height / 2) / MAP_ZOOM;
+
+        const b = City.bounds;
+        x = U.clamp(x, b.x0 + 3, b.x1 - 3);
+        z = U.clamp(z, b.z0 + 3, b.z1 - 3);
+
+        const spot = freeSpot(x, z);
+        if (!spot) {
+            UI.toast('Сюди не дійти', 'bad');
+            return;
+        }
+
+        UI.destination = spot;
+        Sound.click();
+        drawBigMap();
+        mapLegend();
+    });
+
+    bm.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (!UI.destination) return;
+        UI.destination = null;
+        drawBigMap();
+        mapLegend();
+    });
+}
     bm.addEventListener('click', (e) => {
       const r = bm.getBoundingClientRect();
       if (r.width < 2) return;
