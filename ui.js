@@ -937,11 +937,19 @@ if (menuBtn) {
         location.reload();
     });
 }
-    $('btn-help').addEventListener('click', () => {
-      document.body.classList.toggle('hidehelp');
-      togglePause(false);
+const helpBtn = $('btn-help');
+if (helpBtn) {
+    helpBtn.addEventListener('click', () => {
+        document.body.classList.toggle('hidehelp');
+        togglePause(false);
     });
-    $('vol').addEventListener('input', (e) => Sound.setVolume(parseFloat(e.target.value) / 100));
+}
+const vol = $('vol');
+if (vol) {
+    vol.addEventListener('input', (e) =>
+        Sound.setVolume(parseFloat(e.target.value) / 100)
+    );
+}
 
     $('modal').addEventListener('click', (e) => {
       if (e.target.id === 'modal') UI.closeModal();
