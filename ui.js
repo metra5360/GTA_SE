@@ -926,10 +926,17 @@
       rebuildHero();
     });
 
-    $('btn-resume').addEventListener('click', () => togglePause(false));
-    $('btn-menu').addEventListener('click', () => {
-      location.reload();
+const resumeBtn = $('btn-resume');
+if (resumeBtn) {
+    resumeBtn.addEventListener('click', () => togglePause(false));
+}
+
+const menuBtn = $('btn-menu');
+if (menuBtn) {
+    menuBtn.addEventListener('click', () => {
+        location.reload();
     });
+}
     $('btn-help').addEventListener('click', () => {
       document.body.classList.toggle('hidehelp');
       togglePause(false);
