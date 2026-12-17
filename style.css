@@ -521,6 +521,14 @@
     background: radial-gradient(680px 520px at 50% 32%, rgba(78, 108, 138, 0.32), rgba(10, 16, 23, 0.2));
     min-height: 0;
   }
+  body.starting .panel, body.starting .hint, body.starting #walk-hint { display: none !important; }
+  .start-logo { display: flex; flex-direction: column; gap: 3px; margin: 0 0 6px; }
+  .start-logo b {
+    font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: 0.09em;
+    background: linear-gradient(180deg, #fff3d4, #e8b45a); -webkit-background-clip: text;
+    background-clip: text; color: transparent;
+  }
+  .start-logo i { font-style: normal; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #8fa2b3; }
   .game-start-card .start-kicker { font-size: 10px; letter-spacing: 0.2em; color: #8798a8; text-transform: uppercase; }
   .game-start-card .hero-stage { flex: 1; width: 100%; min-height: 0; height: auto; border-radius: 14px; }
   .game-start-card .start-caption { position: absolute; left: 34px; bottom: 24px; font-size: 11.5px; color: #9fb0c0; letter-spacing: 0.04em; }
@@ -561,7 +569,9 @@
     .game-start-card {
       grid-template-columns: 1fr; height: auto; max-height: none; overflow: visible;
     }
-    .game-start-card .start-left { min-height: 0; height: 250px; flex: none; }
+    .game-start-card .start-left { min-height: 0; height: 205px; flex: none; }
+    .start-logo b { font-size: 26px; }
+    .game-start-card .start-right { padding: 14px 14px 12px; }
     .game-start-card .start-right { overflow: visible; border-left: 0; border-top: 1px solid rgba(255,255,255,0.07); }
     .game-start-card .start-caption { bottom: 16px; }
   }
