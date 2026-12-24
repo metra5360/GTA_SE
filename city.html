@@ -831,6 +831,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f2c1
 .cc-play,.cc-cont{transition:filter .15s}.cc-play:hover,.cc-cont:hover{filter:brightness(1.08)}
 @media (max-height:520px){.cc-play{padding:10px 16px;font-size:16px}.cc-lead,.cc-keys{display:none}}
 </style>
+<style>#loading{z-index:1000;background:#0e1116}#view{width:100vw;height:100dvh}</style>
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -969,6 +970,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f2c1
 <div id="speedo"><span id="speedo-gear">N</span><div class="num"><b id="speedo-num">0</b><span class="unit">км/год</span></div><span id="speedo-name">—</span></div>
 
 <div id="boot"><div class="lg-title">САЛТІВКА</div><div class="lg-sub" id="boot-sub">ЗАВАНТАЖЕННЯ РАЙОНУ…</div><div class="lg-bar"><s id="boot-fill"></s></div><div class="lg-tip">Готуємо квартали, дороги, транспорт і людей…</div></div>
+<script src="job.js"></script>
 <script>
 (function () {
   var sub = document.getElementById("boot-sub");
